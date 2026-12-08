@@ -181,12 +181,22 @@ function standings(rounds) {
 }
 
 // Later rounds: ranks 1-4 go to court 1, 5-8 to court 2, and so on.
+// On each court 1st + 4th play 2nd + 3rd. If that would repeat a partnership
+// from the previous round, it becomes 1st + 3rd against 2nd + 4th instead,
+// so nobody has the same partner twice in a row and the two best never pair up.
 function nextRound() {
   const r = standings(state.rounds);
+  const prev = new Set();
+  state.rounds[state.rounds.length - 1].matches.forEach(m =>
+    [m.a, m.b].forEach(t => prev.add(Math.min(t[0], t[1]) + '-' + Math.max(t[0], t[1]))));
+  const were = (x, y) => prev.has(Math.min(x, y) + '-' + Math.max(x, y));
   const matches = [];
   for (let c = 1; c <= COURTS; c++) {
     const g = r.slice((c - 1) * 4, c * 4).map(p => p.id);
-    matches.push({ court: c, a: [g[0], g[3]], b: [g[1], g[2]], sa: null, sb: null });
+    const repeat = were(g[0], g[3]) || were(g[1], g[2]);
+    matches.push(repeat
+      ? { court: c, a: [g[0], g[2]], b: [g[1], g[3]], sa: null, sb: null }
+      : { court: c, a: [g[0], g[3]], b: [g[1], g[2]], sa: null, sb: null });
   }
   return { matches };
 }
