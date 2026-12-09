@@ -211,6 +211,18 @@ function load() {
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 
 let state = load();
+
+// A drawn round with no scores yet is drawn again on load, so a round made by
+// an older version of the app picks up the current pairing rules.
+(() => {
+  const n = state.rounds.length;
+  const last = state.rounds[n - 1];
+  if (n > 1 && !state.ended && !last.matches.some(m => m.sa !== null)) {
+    state.rounds.pop();
+    state.rounds.push(nextRound());
+    save();
+  }
+})();
 let view = state.rounds.length - 1;
 let tab = 'round';
 
