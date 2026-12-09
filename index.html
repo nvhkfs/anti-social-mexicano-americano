@@ -182,7 +182,7 @@
   }
   .modes.am .knob { transform: translateX(100%); }
   .modes button {
-    position: relative; padding: 10px 8px; font-weight: 800; font-size: 17px; color: var(--text);
+    position: relative; padding: 10px 6px; font-weight: 800; font-size: 15.5px; white-space: nowrap; color: var(--text);
     transition: color .2s;
   }
   .modes button.on { color: var(--lime-ink); }
@@ -224,7 +224,7 @@ const INFO = {
 
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Back to the landing page; the player list stays in the box there, ready to edit.
-const BACKCHIP = '<button class="backchip" data-nav="home">‹ Back</button>';
+const BACKCHIP = '<button class="backchip" data-nav="home">‹ Home</button>';
 const BACK = '<button class="back" data-nav="home"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg>Home</button>';
 
 // ---------- Reading the pasted player list ----------
@@ -459,7 +459,7 @@ function renderHome() {
       </div>
       <div class="modes ${mode === 'americano' ? 'am' : ''}" id="modes" role="radiogroup" aria-label="Format">
         <span class="knob"></span>
-        <button data-mode="mexicano" role="radio" aria-checked="${mode === 'mexicano'}" class="${mode === 'mexicano' ? 'on' : ''}">Mexicano</button>
+        <button data-mode="mexicano" role="radio" aria-checked="${mode === 'mexicano'}" class="${mode === 'mexicano' ? 'on' : ''}">American Mexicano</button>
         <button data-mode="americano" role="radio" aria-checked="${mode === 'americano'}" class="${mode === 'americano' ? 'on' : ''}">Americano</button>
       </div>
       <div class="info" id="info">${INFO[mode]}</div>
@@ -551,7 +551,7 @@ function renderMexicano() {
   const latest = view === n - 1;
   const ended = !!state.ended;
   let h = `<header class="top"><img src="logo.png" alt="Anti Social Padel Club">
-      <div><h1>Anti Social Mexicano</h1><p>${P.length} players · ${COURTS} court${COURTS > 1 ? 's' : ''} · ${TARGET} points per game</p></div></header>
+      <div><h1>Anti Social American Mexicano</h1><p>${P.length} players · ${COURTS} court${COURTS > 1 ? 's' : ''} · ${TARGET} points per game</p></div></header>
     <nav class="seg">
       <button data-tab="round" class="${tab === 'round' ? 'on' : ''}">Games</button>
       <button data-tab="table" class="${tab === 'table' ? 'on' : ''}">${ended ? 'Final results' : 'Leaderboard'}</button>
