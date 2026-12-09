@@ -144,34 +144,34 @@
   }
   .back svg { display: block; }
   .land { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 6px; }
-  .biglogo { width: 124px; height: auto; margin: -8px 0 -6px; }
-  .land h1 { margin: 0; font-size: 28px; line-height: 1.1; font-weight: 850; letter-spacing: -0.02em; }
-  .tag { margin: 4px 0 12px; color: var(--lime); font-size: 15px; font-weight: 650; }
+  .biglogo { width: 96px; height: auto; margin: -6px 0 -4px; }
+  .land h1 { margin: 0; font-size: 25px; line-height: 1.1; font-weight: 850; letter-spacing: -0.02em; }
+  .tag { margin: 3px 0 10px; color: var(--lime); font-size: 14px; font-weight: 650; }
   .field { width: 100%; text-align: left; }
   .field label { display: block; font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 0 4px 6px; }
   body.home { padding-bottom: calc(env(safe-area-inset-bottom) + 12px); }
   #roster {
-    width: 100%; height: 244px; resize: vertical; border-radius: 14px; border: 1.5px solid var(--line);
+    width: 100%; height: 212px; resize: vertical; border-radius: 14px; border: 1.5px solid var(--line);
     background: var(--card); color: var(--text); padding: 9px 13px; outline: none;
-    font: 500 15.5px/1.25 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    font: 500 15px/1.25 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
   }
   #roster:focus { border-color: var(--lime); }
   #roster::placeholder { color: var(--muted); }
   #post {
-    width: 100%; height: 44px; resize: none; border-radius: 14px; border: 1.5px dashed var(--line);
-    background: var(--card); color: var(--text); padding: 11px 13px; outline: none; margin-bottom: 8px;
+    width: 100%; height: 40px; resize: none; border-radius: 14px; border: 1.5px dashed var(--line);
+    background: var(--card); color: var(--text); padding: 9px 13px; outline: none; margin-bottom: 6px;
     font: 500 15px/1.3 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
   }
   #post:focus { border-color: var(--lime); border-style: solid; }
   #post::placeholder { color: var(--muted); }
   .rstat .ok { color: var(--lime); }
-  .rstat { min-height: 20px; margin: 7px 4px 0; font-size: 13px; color: var(--muted); }
+  .rstat { min-height: 18px; margin: 5px 4px 0; font-size: 13px; color: var(--muted); }
   .rstat b { color: var(--text); }
   .rstat .bad { color: #ff8080; }
   .rstat .bad div { margin-top: 2px; }
   /* Format switch: a lime knob slides under the chosen side; tap a side or swipe. */
   .modes {
-    position: relative; width: 100%; display: grid; grid-template-columns: 1fr 1fr; margin-top: 12px;
+    position: relative; width: 100%; display: grid; grid-template-columns: 1fr 1fr; margin-top: 8px;
     padding: 4px; border-radius: 18px; background: var(--card-2); border: 1px solid var(--line);
     touch-action: pan-y; user-select: none; -webkit-user-select: none;
   }
@@ -181,18 +181,18 @@
   }
   .modes.am .knob { transform: translateX(100%); }
   .modes button {
-    position: relative; padding: 13px 8px; font-weight: 800; font-size: 18px; color: var(--text);
+    position: relative; padding: 10px 8px; font-weight: 800; font-size: 17px; color: var(--text);
     transition: color .2s;
   }
   .modes button.on { color: var(--lime-ink); }
   @media (prefers-reduced-motion: reduce) { .knob, .modes button { transition: none; } }
-  .info { width: 100%; text-align: left; margin: 10px 4px 0; padding: 0 4px; }
-  .info b { display: block; font-size: 15px; font-weight: 800; color: var(--lime); margin-bottom: 3px; }
-  .info ul { margin: 0; padding-left: 18px; color: var(--text); font-size: 14px; line-height: 1.45; }
+  .info { width: 100%; text-align: left; margin: 8px 4px 0; padding: 0 4px; }
+  .info b { display: block; font-size: 14px; font-weight: 800; color: var(--lime); margin-bottom: 2px; }
+  .info ul { margin: 0; padding-left: 18px; color: var(--text); font-size: 13px; line-height: 1.38; }
   .info li::marker { color: var(--muted); }
   .play {
-    width: 100%; margin-top: 12px; padding: 15px 10px; border-radius: 999px;
-    background: var(--lime); color: var(--lime-ink); font-weight: 850; font-size: 20px;
+    width: 100%; margin-top: 10px; padding: 13px 10px; border-radius: 999px;
+    background: var(--lime); color: var(--lime-ink); font-weight: 850; font-size: 18px;
   }
   .play:disabled { background: var(--card-2); color: var(--muted); }
   .play.armed { background: var(--card-2); color: #ff8080; border: 1px solid #ff8080; font-size: 15px; }
