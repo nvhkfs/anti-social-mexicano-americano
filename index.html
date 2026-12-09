@@ -54,6 +54,7 @@
     color: var(--muted); font-weight: 650; font-size: 14px; border: 1px solid var(--line);
   }
   .chips button.on { color: var(--lime); border-color: var(--lime); }
+  .chips button.backchip { color: var(--text); background: var(--card-2); }
 
   .court {
     display: flex; align-items: center; gap: 10px;
@@ -216,12 +217,14 @@ const EXPECT_KEY = 'aspc-expected'; // how many players the last pasted post sai
 
 // What each format does, shown under the switch.
 const INFO = {
-  mexicano: '<b>Balanced Mexicano</b><ul><li>Strongest players start from the bottom</li><li>No same teams twice in a row</li><li>Always prioritize balanced matches</li></ul>',
+  mexicano: '<b>Balanced Mexicano</b><ul><li>Strongest players start from the bottom</li><li>No same teams twice</li><li>Always prioritize balanced matches</li></ul>',
   americano: '<b>Balanced Americano</b><ul><li>Strongest players never play against weakest</li><li>First round fixed top 1-2 against top 3-4</li><li>Similar average rating on both sides</li></ul>'
 };
 
 
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Back to the landing page; the player list stays in the box there, ready to edit.
+const BACKCHIP = '<button class="backchip" data-nav="home">‹ Back</button>';
 const BACK = '<button class="back" data-nav="home"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg>Home</button>';
 
 // ---------- Reading the pasted player list ----------
@@ -318,9 +321,12 @@ function firstRound() {
   return { matches };
 }
 
+const level = (x, y) => x.pts === y.pts && x.w === y.w && x.l === y.l;
 const done = m => m.sa !== null && m.sb !== null;
 
-// Ranking: total points, then wins, then starting rating.
+// Ranking: total points, then wins, then fewest losses. Rating plays no part in the result:
+// players level on all three share a place. (The sort keeps the list order for them, which
+// only decides who sits where on the same court in the next draw.)
 function standings(rounds) {
   const s = P.map(p => ({ ...p, pts: 0, w: 0, l: 0, last: null }));
   const add = (p, f, a) => { p.pts += f; p.last = f; if (f > a) p.w++; else if (f < a) p.l++; };
@@ -329,28 +335,61 @@ function standings(rounds) {
     m.a.forEach(id => add(s[id], m.sa, m.sb));
     m.b.forEach(id => add(s[id], m.sb, m.sa));
   }));
-  return s.sort((x, y) => y.pts - x.pts || y.w - x.w || y.rating - x.rating);
+  return s.sort((x, y) => y.pts - x.pts || y.w - x.w || x.l - y.l);
 }
 
 // Later rounds: ranks 1-4 go to court 1, 5-8 to court 2, and so on.
-// On each court 1st + 4th play 2nd + 3rd. If that would repeat a partnership
-// from the previous round, it becomes 1st + 3rd against 2nd + 4th instead,
-// so nobody has the same partner twice in a row and the two best never pair up.
+// On each court 1st + 4th play 2nd + 3rd. Nobody gets the same partner twice in the
+// whole tournament: if 1st + 4th or 2nd + 3rd have already played together, it becomes
+// 1st + 3rd against 2nd + 4th. If that repeats too, a player swaps with the nearest
+// rank on the next court; only if nothing else works do the two best on a court pair up.
+// The draw that moves players least from their ranking wins.
+const pairKey = (x, y) => Math.min(x, y) + '-' + Math.max(x, y);
+const SPLITS = [   // positions on a court (0 = best), and how much each split costs
+  { a: [0, 3], b: [1, 2], cost: 0 },   // 1st + 4th v 2nd + 3rd
+  { a: [0, 2], b: [1, 3], cost: 1 },   // 1st + 3rd v 2nd + 4th
+  { a: [0, 1], b: [2, 3], cost: 30 },  // 1st + 2nd v 3rd + 4th (least balanced)
+];
+const MOVE = 10;     // cost per rank a player is moved away from their place
+const REPEAT = 1000; // cost of a repeated partnership (only when there is no other way)
+
+function fours(n) { // every way to pick 4 of the first n players, in order
+  const out = [];
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++)
+    for (let k = j + 1; k < n; k++) for (let l = k + 1; l < n; l++) out.push([i, j, k, l]);
+  return out;
+}
+
 function nextRound() {
-  const r = standings(state.rounds);
-  const prev = new Set();
-  state.rounds[state.rounds.length - 1].matches.forEach(m =>
-    [m.a, m.b].forEach(t => prev.add(Math.min(t[0], t[1]) + '-' + Math.max(t[0], t[1]))));
-  const were = (x, y) => prev.has(Math.min(x, y) + '-' + Math.max(x, y));
-  const matches = [];
-  for (let c = 1; c <= COURTS; c++) {
-    const g = r.slice((c - 1) * 4, c * 4).map(p => p.id);
-    const repeat = were(g[0], g[3]) || were(g[1], g[2]);
-    matches.push(repeat
-      ? { court: c, a: [g[0], g[2]], b: [g[1], g[3]], sa: null, sb: null }
-      : { court: c, a: [g[0], g[3]], b: [g[1], g[2]], sa: null, sb: null });
-  }
-  return { matches };
+  const order = standings(state.rounds).map(p => p.id);
+  const rank = new Map(order.map((id, i) => [id, i]));
+  const used = new Set();
+  state.rounds.forEach(r => r.matches.forEach(m => [m.a, m.b].forEach(t => used.add(pairKey(t[0], t[1])))));
+
+  let best = null, bestCost = Infinity, steps = 0;
+  (function place(rest, courts, cost) {
+    if (cost >= bestCost || ++steps > 200000) return;
+    if (!rest.length) { best = courts.slice(); bestCost = cost; return; }
+    const slot = courts.length * 4, win = rest.slice(0, Math.min(rest.length, 6));
+    const options = [];
+    fours(win.length).forEach(ix => {
+      const g = ix.map(i => win[i]);
+      const moved = g.reduce((s, id, j) => s + Math.abs(rank.get(id) - (slot + j)), 0);
+      SPLITS.forEach(sp => {
+        const a = sp.a.map(i => g[i]), b = sp.b.map(i => g[i]);
+        const reps = used.has(pairKey(a[0], a[1])) + used.has(pairKey(b[0], b[1]));
+        options.push({ g, a, b, cost: moved * MOVE + sp.cost + reps * REPEAT });
+      });
+    });
+    options.sort((x, y) => x.cost - y.cost);
+    for (const o of options) {
+      courts.push(o);
+      place(rest.filter(id => !o.g.includes(id)), courts, cost + o.cost);
+      courts.pop();
+    }
+  })(order, [], 0);
+
+  return { matches: best.map((o, c) => ({ court: c + 1, a: o.a, b: o.b, sa: null, sb: null })) };
 }
 
 function load() {
@@ -511,7 +550,7 @@ function renderMexicano() {
   const n = state.rounds.length;
   const latest = view === n - 1;
   const ended = !!state.ended;
-  let h = `${BACK}<header class="top"><img src="logo.png" alt="Anti Social Padel Club">
+  let h = `<header class="top"><img src="logo.png" alt="Anti Social Padel Club">
       <div><h1>Anti Social Mexicano</h1><p>${P.length} players · ${COURTS} court${COURTS > 1 ? 's' : ''} · ${TARGET} points per game</p></div></header>
     <nav class="seg">
       <button data-tab="round" class="${tab === 'round' ? 'on' : ''}">Games</button>
@@ -519,7 +558,7 @@ function renderMexicano() {
     </nav>`;
 
   if (tab === 'round') {
-    h += '<div class="chips">' + state.rounds.map((_, i) =>
+    h += '<div class="chips">' + BACKCHIP + state.rounds.map((_, i) =>
       `<button data-view="${i}" class="${i === view ? 'on' : ''}">Round ${i + 1}</button>`).join('') + '</div>';
     state.rounds[view].matches.forEach((m, i) => {
       const team = (ids, side, sc, other) => `
@@ -540,17 +579,21 @@ function renderMexicano() {
         '<button data-act="reset">Reset tournament</button></div>';
     }
   } else {
+    h += `<div class="chips">${BACKCHIP}</div>`;
     const s = standings(state.rounds);
     if (ended) {
-      h += `<div class="final"><span>Winner</span><b>${esc(s[0].name)}</b><em>${s[0].pts} points after ${n} round${n > 1 ? 's' : ''}</em></div><ul class="table">`;
+      const top = s.filter(p => level(p, s[0]));
+      h += `<div class="final"><span>${top.length > 1 ? 'Joint winners' : 'Winner'}</span><b>${top.map(p => esc(p.name)).join(' & ')}</b><em>${s[0].pts} points after ${n} round${n > 1 ? 's' : ''}</em></div><ul class="table">`;
     } else {
-      h += '<p class="note">Sorted by total points. Groups show the court each player gets in the next round.</p><ul class="table">';
+      h += '<p class="note">Sorted by points, then wins, then fewest losses. Groups show the court each player gets in the next round.</p><ul class="table">';
     }
+    let place = 0;
     s.forEach((p, i) => {
+      if (i === 0 || !level(p, s[i - 1])) place = i + 1; // level players share a place
       if (!ended && i % 4 === 0) h += `<li class="grp">Court ${i / 4 + 1}</li>`;
       const edge = ended ? (i === 0 ? 'first' : i === s.length - 1 ? 'end' : '') : (i % 4 === 3 ? 'end' : '');
       h += `<li class="row ${edge}">
-        <span class="rk ${ended && i < 3 ? 'top' : ''}">${i + 1}</span>
+        <span class="rk ${ended && place <= 3 ? 'top' : ''}">${place}</span>
         <span class="nm">${esc(p.name)}<small>${p.rating.toFixed(2)} · ${p.w}W ${p.l}L</small></span>
         <span class="last">${p.last === null ? '' : '+' + p.last}</span>
         <span class="pts">${p.pts}</span>
