@@ -6,11 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Mexicano">
+<meta name="apple-mobile-web-app-title" content="ASPC">
 <meta name="theme-color" content="#0a101c">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" type="image/png" href="icon.png">
-<title>Anti Social Mexicano</title>
+<title>Anti Social Padel Club</title>
 <style>
   :root {
     --bg: #0a101c;
@@ -136,6 +136,71 @@
   .final em { font-style: normal; color: var(--muted); font-size: 13px; }
   .table li.row.first { border-radius: 14px 14px 0 0; }
   .rk.top { color: var(--lime); }
+
+  /* Landing and Soon pages */
+  .back {
+    display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px 6px 4px; margin: 0 0 4px -4px;
+    color: var(--muted); font-weight: 650; font-size: 15px;
+  }
+  .back svg { display: block; }
+  .land { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 6px; }
+  .biglogo { width: 124px; height: auto; margin: -8px 0 -6px; }
+  .land h1 { margin: 0; font-size: 28px; line-height: 1.1; font-weight: 850; letter-spacing: -0.02em; }
+  .tag { margin: 4px 0 12px; color: var(--lime); font-size: 15px; font-weight: 650; }
+  .field { width: 100%; text-align: left; }
+  .field label { display: block; font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 0 4px 6px; }
+  body.home { padding-bottom: calc(env(safe-area-inset-bottom) + 12px); }
+  #roster {
+    width: 100%; height: 244px; resize: vertical; border-radius: 14px; border: 1.5px solid var(--line);
+    background: var(--card); color: var(--text); padding: 9px 13px; outline: none;
+    font: 500 15.5px/1.25 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  }
+  #roster:focus { border-color: var(--lime); }
+  #roster::placeholder { color: var(--muted); }
+  #post {
+    width: 100%; height: 44px; resize: none; border-radius: 14px; border: 1.5px dashed var(--line);
+    background: var(--card); color: var(--text); padding: 11px 13px; outline: none; margin-bottom: 8px;
+    font: 500 15px/1.3 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  }
+  #post:focus { border-color: var(--lime); border-style: solid; }
+  #post::placeholder { color: var(--muted); }
+  .rstat .ok { color: var(--lime); }
+  .rstat { min-height: 20px; margin: 7px 4px 0; font-size: 13px; color: var(--muted); }
+  .rstat b { color: var(--text); }
+  .rstat .bad { color: #ff8080; }
+  .rstat .bad div { margin-top: 2px; }
+  /* Format switch: a lime knob slides under the chosen side; tap a side or swipe. */
+  .modes {
+    position: relative; width: 100%; display: grid; grid-template-columns: 1fr 1fr; margin-top: 12px;
+    padding: 4px; border-radius: 18px; background: var(--card-2); border: 1px solid var(--line);
+    touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  }
+  .knob {
+    position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 14px;
+    background: var(--lime); transition: transform .28s cubic-bezier(.3, .7, .2, 1);
+  }
+  .modes.am .knob { transform: translateX(100%); }
+  .modes button {
+    position: relative; padding: 13px 8px; font-weight: 800; font-size: 18px; color: var(--text);
+    transition: color .2s;
+  }
+  .modes button.on { color: var(--lime-ink); }
+  @media (prefers-reduced-motion: reduce) { .knob, .modes button { transition: none; } }
+  .info { width: 100%; text-align: left; margin: 10px 4px 0; padding: 0 4px; }
+  .info b { display: block; font-size: 15px; font-weight: 800; color: var(--lime); margin-bottom: 3px; }
+  .info ul { margin: 0; padding-left: 18px; color: var(--text); font-size: 14px; line-height: 1.45; }
+  .info li::marker { color: var(--muted); }
+  .play {
+    width: 100%; margin-top: 12px; padding: 15px 10px; border-radius: 999px;
+    background: var(--lime); color: var(--lime-ink); font-weight: 850; font-size: 20px;
+  }
+  .play:disabled { background: var(--card-2); color: var(--muted); }
+  .play.armed { background: var(--card-2); color: #ff8080; border: 1px solid #ff8080; font-size: 15px; }
+  .hint { color: var(--muted); font-size: 12px; margin: 10px 4px 0; }
+  .soon { min-height: 70dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .soon img { width: 200px; height: auto; }
+  .soon h1 { margin: 4px 0 6px; font-size: 54px; font-weight: 850; letter-spacing: -0.03em; color: var(--lime); }
+  .soon p { margin: 0; color: var(--muted); font-size: 15px; }
 </style>
 </head>
 <body>
@@ -143,19 +208,113 @@
 <div id="bar" hidden><button id="end" hidden>End Mexicano</button><button id="next"></button></div>
 
 <script>
-const TARGET = 32;          // points played per game (both scores add up to this)
-const COURTS = 4;
-const KEY = 'mexicano-v2';
+const TARGET = 32;               // points played per game (both scores add up to this)
+const KEY = 'mexicano-v2';       // the running Mexicano tournament
+const ROSTER_KEY = 'aspc-roster-v2'; // text in the paste box on the landing page (starts empty)
+const SCREEN_KEY = 'aspc-screen'; // which page was open, so a reload lands there again
+const EXPECT_KEY = 'aspc-expected'; // how many players the last pasted post said were coming
 
-// Seeded best to worst by starting rating.
-const P = [
+// What each format does, shown under the switch.
+const INFO = {
+  mexicano: '<b>Balanced Mexicano</b><ul><li>Strongest players start from the bottom</li><li>No same teams twice in a row</li><li>Always prioritize balanced matches</li></ul>',
+  americano: '<b>Balanced Americano</b><ul><li>Strongest players never play against weakest</li><li>First round fixed top 1-2 against top 3-4</li><li>Similar average rating on both sides</li></ul>'
+};
+
+// The fixed list of 16 the first version of the app used; a tournament saved by it still loads with them.
+const DEFAULT_PLAYERS = [
   ['Honza Illek', 4.51], ['Aneta Velíšková', 4.17], ['Kuba Mína', 4.13], ['Vladimír T', 4.11],
   ['Viktor Cao', 3.99], ['Hung', 3.91], ['Krystof Kriz', 3.52], ['Radek', 3.45],
   ['Olga Pavlíková', 3.42], ['Anastasiia Padrta', 3.31], ['Nikol Thu Phuong', 3.30], ['Adam Polek', 3.25],
   ['Jakub Riedel', 3.06], ['Oscar González', 3.04], ['Nikita Rublev', 2.84], ['Sylvain Josserand', 2.08]
-].map(([name, rating], id) => ({ id, name, rating }));
+].map(([name, rating]) => ({ name, rating }));
 
-// Round 1 is fixed: best four start on court 4, worst four on court 1.
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const BACK = '<button class="back" data-nav="home"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg>Home</button>';
+
+// ---------- Reading the pasted player list ----------
+// Two kinds of text work:
+// 1. A plain list, one player per line: "Honza Illek 4.51", "Honza Illek, 4,51",
+//    "1. Honza Illek - 4.51", tab-separated from a spreadsheet, or "4.51 Honza Illek".
+// 2. A tournament post (AcePlay style), where players look like "🎾 Vladimír (4.11)".
+//    Then the event lines around them (date, place, price, link) are ignored, and a
+//    "+8" line means 8 more players exist that the post does not name.
+const NUM = '(\\d+(?:[.,]\\d+)?)';
+const SEP = '[\\s,;:|\\-–—]';
+const TRAIL = new RegExp('^(.*?\\S)' + SEP + '*' + NUM + '\\s*$');
+const LEAD = new RegExp('^' + NUM + SEP + '+(.*\\S)\\s*$');
+const PAREN = new RegExp('^(.*?\\S)\\s*[(\\[]\\s*' + NUM + '\\s*[)\\]]\\s*$');
+// In a post, a line typed by hand also counts if it is clearly "Name 3.45":
+// no digits in the name and a rating from 0 to 9.99.
+const STRICT = /^([^\d]*[^\d\s,;:|\-–—])[\s,;:|\-–—]+(\d(?:[.,]\d{1,2})?)\s*$/;
+const MORE = /^\+\s*(\d+)\s*$/;
+// Emoji, bullets and list numbers in front of a name.
+const clean = raw => raw.trim()
+  .replace(/^[^\p{L}\p{N}+]+/u, '')
+  .replace(/^\d+[.)]\s+/, '')
+  .replace(/[^\p{L}\p{N}).\]]+$/u, '');
+
+function parseRoster(text) {
+  const players = [], errors = [];
+  const lines = text.split(/\r?\n/).map(raw => ({ raw: raw.trim(), line: clean(raw) }));
+  const post = lines.some(l => PAREN.test(l.line));
+  const add = (name, rating) => players.push({ name: name.trim(), rating: parseFloat(rating.replace(',', '.')) });
+  let hidden = 0, named = 0;
+
+  lines.forEach(({ raw, line }, i) => {
+    if (!line) return;
+    if (post) {
+      let m;
+      if ((m = line.match(PAREN))) { add(m[1], m[2]); named++; }
+      else if ((m = line.match(MORE))) hidden += +m[1];
+      else if ((m = line.match(STRICT))) add(m[1], m[2]);
+      return; // anything else in a post is event info
+    }
+    let m = line.match(TRAIL), name, rating;
+    if (m) { name = m[1]; rating = m[2]; }
+    else if ((m = line.match(LEAD))) { rating = m[1]; name = m[2]; }
+    if (!m) { errors.push(`Line ${i + 1}: no rating found in “${raw}”`); return; }
+    name = name.replace(new RegExp(SEP + '+$'), '').trim();
+    if (!name) { errors.push(`Line ${i + 1}: no name found in “${raw}”`); return; }
+    add(name, rating);
+  });
+
+  if (hidden && players.length < named + hidden) {
+    const miss = named + hidden - players.length;
+    errors.push(`The post names ${named} players and hides ${hidden} behind “+${hidden}”. ` +
+      `The app can’t open the AcePlay link, so add the missing ${miss} below it, one per line, like “Radek 3.45”.`);
+  }
+  if (!post && expected && players.length < expected) {
+    const miss = expected - players.length;
+    errors.push(`${miss} more player${miss > 1 ? 's' : ''} to add (hidden behind “+” in the post). Type them in, like “Radek 3.45”.`);
+  }
+  const seen = new Set();
+  players.forEach(p => {
+    const k = p.name.toLowerCase();
+    if (seen.has(k)) errors.push(`${p.name} is listed twice`);
+    seen.add(k);
+  });
+  if (!errors.length && players.length < 4) errors.push('Add at least 4 players.');
+  else if (!errors.length && players.length % 4) {
+    const n = players.length, up = Math.ceil(n / 4) * 4;
+    errors.push(`Mexicano needs a multiple of 4 players. You have ${n}: add ${up - n}` +
+      (n > 4 ? ` or remove ${n % 4}.` : '.'));
+  }
+  // Seeded best to worst by rating; the order in the box breaks ties.
+  const seeded = players.map((p, i) => ({ ...p, i })).sort((a, b) => b.rating - a.rating || a.i - b.i)
+    .map(({ name, rating }, id) => ({ id, name, rating }));
+  return { players: seeded, errors };
+}
+
+const rosterText = ps => ps.map(p => `${p.name} ${p.rating.toFixed(2)}`).join('\n');
+const sameRoster = (a, b) => a.length === b.length &&
+  a.every((p, i) => p.name === b[i].name && p.rating === b[i].rating);
+
+// ---------- Mexicano ----------
+let P = [], COURTS = 0, state = null;
+
+function use(s) { state = s; P = s.players; COURTS = P.length / 4; }
+
+// Round 1 is fixed: best four start on the top court, worst four on court 1.
 // On each court: 1st + 4th play against 2nd + 3rd.
 function firstRound() {
   const matches = [];
@@ -204,17 +363,23 @@ function nextRound() {
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && Array.isArray(s.rounds) && s.rounds.length) return s;
+    if (s && Array.isArray(s.rounds) && s.rounds.length) {
+      // A tournament saved before players could be pasted used the fixed list of 16.
+      if (!Array.isArray(s.players)) s.players = DEFAULT_PLAYERS.map((p, id) => ({ id, ...p }));
+      return s;
+    }
   } catch (e) {}
-  return { rounds: [firstRound()] };
+  return null;
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const fetchKey = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 
-let state = load();
-
-// A drawn round with no scores yet is drawn again on load, so a round made by
-// an older version of the app picks up the current pairing rules.
-(() => {
+const saved = load();
+if (saved) {
+  use(saved);
+  // A drawn round with no scores yet is drawn again on load, so a round made by
+  // an older version of the app picks up the current pairing rules.
   const n = state.rounds.length;
   const last = state.rounds[n - 1];
   if (n > 1 && !state.ended && !last.matches.some(m => m.sa !== null)) {
@@ -222,21 +387,143 @@ let state = load();
     state.rounds.push(nextRound());
     save();
   }
-})();
-let view = state.rounds.length - 1;
+}
+
+let screen = fetchKey(SCREEN_KEY) || 'home';
+if (screen === 'mexicano' && !state) screen = 'home';
+let view = state ? state.rounds.length - 1 : 0;
 let tab = 'round';
+let mode = 'mexicano'; // the landing page always starts on Mexicano
 
 const app = document.getElementById('app');
 const bar = document.getElementById('bar');
 const nextBtn = document.getElementById('next');
 const endBtn = document.getElementById('end');
 
+function go(s) {
+  screen = s;
+  store(SCREEN_KEY, s);
+  render();
+  window.scrollTo(0, 0);
+}
+
 function render() {
+  document.body.classList.toggle('home', screen === 'home');
+  if (screen === 'home') return renderHome();
+  if (screen === 'soon') return renderSoon();
+  renderMexicano();
+}
+
+// ---------- Landing page ----------
+function renderHome() {
+  const text = fetchKey(ROSTER_KEY) || '';
+  app.innerHTML = `<div class="land">
+      <img class="biglogo" src="logo.png" alt="">
+      <h1>Anti Social Padel Club</h1>
+      <p class="tag">Your lucky matchmaking is useless here!</p>
+      <div class="field">
+        <textarea id="post" spellcheck="false" autocomplete="off" rows="1" aria-label="AcePlay post"
+          placeholder="Paste the AcePlay post here"></textarea>
+        <label for="roster">Players and ratings</label>
+        <textarea id="roster" spellcheck="false" autocapitalize="words" autocomplete="off"
+          placeholder="Players from the post appear here. You can also type them, one per line:&#10;Honza Illek 4.51&#10;Aneta Velíšková 4.17&#10;…">${esc(text)}</textarea>
+        <div class="rstat" id="rstat"></div>
+      </div>
+      <div class="modes ${mode === 'americano' ? 'am' : ''}" id="modes" role="radiogroup" aria-label="Format">
+        <span class="knob"></span>
+        <button data-mode="mexicano" role="radio" aria-checked="${mode === 'mexicano'}" class="${mode === 'mexicano' ? 'on' : ''}">Mexicano</button>
+        <button data-mode="americano" role="radio" aria-checked="${mode === 'americano'}" class="${mode === 'americano' ? 'on' : ''}">Americano</button>
+      </div>
+      <div class="info" id="info">${INFO[mode]}</div>
+      <button class="play" id="play">Let’s play!</button>
+    </div>`;
+  bar.hidden = true;
+  rosterStatus();
+}
+
+function rosterStatus() {
+  const box = document.getElementById('roster');
+  const el = document.getElementById('rstat');
+  if (!box || !el) return;
+  if (!box.value.trim()) { el.textContent = 'No players yet.'; return; }
+  const { players, errors } = parseRoster(box.value);
+  if (errors.length) {
+    el.innerHTML = `<div class="bad">${errors.slice(0, 4).map(e => `<div>${esc(e)}</div>`).join('')}` +
+      (errors.length > 4 ? `<div>…and ${errors.length - 4} more</div>` : '') + '</div>';
+  } else {
+    const playing = state && !state.ended && sameRoster(players, state.players);
+    el.innerHTML = `<b>${players.length} players</b> · ${players.length / 4} court${players.length > 4 ? 's' : ''}` +
+      (playing ? ` · Mexicano in progress, round ${state.rounds.length}` : '');
+  }
+}
+
+// ---------- Reading a pasted AcePlay post ----------
+// The post lists players as "🎾 Vladimír (4.11)" and hides the rest behind "+8".
+// The named players go into the big box as "Vladimír 4.11", ready to edit, and the
+// app remembers how many players the post said were coming, so it can ask for the rest.
+let expected = +fetchKey(EXPECT_KEY) || 0;
+
+function importPost(text) {
+  const el = document.getElementById('rstat');
+  const found = [];
+  let hidden = 0;
+  text.split(/\r?\n/).forEach(raw => {
+    const line = clean(raw);
+    let m;
+    if ((m = line.match(PAREN))) found.push(`${m[1].trim()} ${parseFloat(m[2].replace(',', '.')).toFixed(2)}`);
+    else if ((m = line.match(MORE))) hidden += +m[1];
+  });
+  if (!found.length) {
+    if (text.trim().length < 15) return false; // still typing
+    el.innerHTML = '<div class="bad">No players found in that text. Players should look like “🎾 Hung (3.91)”.</div>';
+    return false;
+  }
+  const box = document.getElementById('roster');
+  box.value = found.join('\n') + (hidden ? '\n' : '');
+  store(ROSTER_KEY, box.value);
+  expected = found.length + hidden;
+  store(EXPECT_KEY, String(expected));
+  rosterStatus();
+  if (hidden) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); }
+  return true;
+}
+
+function startMexicano(btn) {
+  const box = document.getElementById('roster');
+  const { players, errors } = parseRoster(box.value);
+  if (errors.length) { rosterStatus(); box.focus(); return; }
+  if (state && sameRoster(players, state.players)) { view = state.rounds.length - 1; tab = 'round'; return go('mexicano'); }
+  const hasScores = state && state.rounds.some(r => r.matches.some(m => m.sa !== null));
+  if (hasScores && !btn.dataset.armed) {
+    // Different players than the running tournament: two taps, so scores are not lost by accident.
+    btn.dataset.armed = '1'; btn.textContent = 'Tap again: new players, clears scores'; btn.classList.add('armed');
+    setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = 'Let’s play!'; btn.classList.remove('armed'); } }, 3500);
+    return;
+  }
+  use({ players, rounds: [] });
+  state.rounds.push(firstRound());
+  save();
+  view = 0; tab = 'round';
+  go('mexicano');
+}
+
+// ---------- Americano placeholder ----------
+function renderSoon() {
+  app.innerHTML = `${BACK}<div class="soon">
+      <img src="logo.png" alt="Anti Social Padel Club">
+      <h1>Soon</h1>
+      <p>Americano is on its way.</p>
+    </div>`;
+  bar.hidden = true;
+}
+
+// ---------- Mexicano pages ----------
+function renderMexicano() {
   const n = state.rounds.length;
   const latest = view === n - 1;
   const ended = !!state.ended;
-  let h = `<header class="top"><img src="logo.png" alt="Anti Social Padel Club">
-      <div><h1>Anti Social Mexicano</h1><p>16 players · ${COURTS} courts · ${TARGET} points per game</p></div></header>
+  let h = `${BACK}<header class="top"><img src="logo.png" alt="Anti Social Padel Club">
+      <div><h1>Anti Social Mexicano</h1><p>${P.length} players · ${COURTS} court${COURTS > 1 ? 's' : ''} · ${TARGET} points per game</p></div></header>
     <nav class="seg">
       <button data-tab="round" class="${tab === 'round' ? 'on' : ''}">Games</button>
       <button data-tab="table" class="${tab === 'table' ? 'on' : ''}">${ended ? 'Final results' : 'Leaderboard'}</button>
@@ -248,7 +535,7 @@ function render() {
     state.rounds[view].matches.forEach((m, i) => {
       const team = (ids, side, sc, other) => `
         <div class="team ${done(m) && sc > other ? 'win' : ''}" data-team="${i}${side}">
-          <div class="names">${ids.map(id => `<div>${P[id].name}</div>`).join('')}</div>
+          <div class="names">${ids.map(id => `<div>${esc(P[id].name)}</div>`).join('')}</div>
           <input class="score" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="${TARGET}"
             placeholder="–" data-m="${i}" data-s="${side}" value="${sc === null ? '' : sc}" ${latest && !ended ? '' : 'disabled'}>
         </div>`;
@@ -266,7 +553,7 @@ function render() {
   } else {
     const s = standings(state.rounds);
     if (ended) {
-      h += `<div class="final"><span>Winner</span><b>${s[0].name}</b><em>${s[0].pts} points after ${n} round${n > 1 ? 's' : ''}</em></div><ul class="table">`;
+      h += `<div class="final"><span>Winner</span><b>${esc(s[0].name)}</b><em>${s[0].pts} points after ${n} round${n > 1 ? 's' : ''}</em></div><ul class="table">`;
     } else {
       h += '<p class="note">Sorted by total points. Groups show the court each player gets in the next round.</p><ul class="table">';
     }
@@ -275,7 +562,7 @@ function render() {
       const edge = ended ? (i === 0 ? 'first' : i === s.length - 1 ? 'end' : '') : (i % 4 === 3 ? 'end' : '');
       h += `<li class="row ${edge}">
         <span class="rk ${ended && i < 3 ? 'top' : ''}">${i + 1}</span>
-        <span class="nm">${p.name}<small>${p.rating.toFixed(2)} · ${p.w}W ${p.l}L</small></span>
+        <span class="nm">${esc(p.name)}<small>${p.rating.toFixed(2)} · ${p.w}W ${p.l}L</small></span>
         <span class="last">${p.last === null ? '' : '+' + p.last}</span>
         <span class="pts">${p.pts}</span>
       </li>`;
@@ -307,6 +594,15 @@ function status() {
 
 app.addEventListener('input', e => {
   const el = e.target;
+  if (el.id === 'post') {
+    // Read the post as soon as it is pasted, then empty the small box for the next one.
+    if (el.value.trim() && importPost(el.value)) el.value = '';
+    return;
+  }
+  if (el.id === 'roster') {
+    if (!el.value.trim()) { expected = 0; store(EXPECT_KEY, '0'); } // an emptied box starts over
+    store(ROSTER_KEY, el.value); rosterStatus(); return;
+  }
   if (!el.matches('input.score')) return;
   const m = state.rounds[state.rounds.length - 1].matches[+el.dataset.m];
   const side = el.dataset.s;
@@ -321,9 +617,42 @@ app.addEventListener('input', e => {
   status();
 });
 
+// Picking a format only moves the switch and changes the text; "Let's play!" opens it.
+function setMode(m) {
+  mode = m;
+  const sw = document.getElementById('modes');
+  if (!sw) return;
+  sw.classList.toggle('am', m === 'americano');
+  sw.querySelectorAll('button').forEach(x => {
+    const on = x.dataset.mode === m;
+    x.classList.toggle('on', on);
+    x.setAttribute('aria-checked', on);
+  });
+  document.getElementById('info').innerHTML = INFO[m];
+  const play = document.getElementById('play');
+  delete play.dataset.armed; play.classList.remove('armed'); play.textContent = 'Let’s play!';
+}
+
+// Swipe the switch left or right.
+let swipeX = null, swiped = false;
+app.addEventListener('pointerdown', e => {
+  swiped = false;
+  swipeX = e.target.closest('#modes') ? e.clientX : null;
+});
+app.addEventListener('pointerup', e => {
+  if (swipeX === null) return;
+  const dx = e.clientX - swipeX;
+  swipeX = null;
+  if (Math.abs(dx) > 24) { swiped = true; setMode(dx > 0 ? 'americano' : 'mexicano'); }
+});
+app.addEventListener('pointercancel', () => { swipeX = null; });
+
 app.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
+  if (b.dataset.nav) return go(b.dataset.nav);
+  if (b.dataset.mode) { if (!swiped) setMode(b.dataset.mode); swiped = false; return; }
+  if (b.id === 'play') return mode === 'americano' ? go('soon') : startMexicano(b);
   if (b.dataset.tab) { tab = b.dataset.tab; }
   else if (b.dataset.view) { view = +b.dataset.view; }
   else if (b.dataset.go === 'reopen') { state.ended = false; save(); }
@@ -336,7 +665,7 @@ app.addEventListener('click', e => {
       return;
     }
     if (b.dataset.act === 'undo') { state.rounds.pop(); view = state.rounds.length - 1; }
-    else { state = { rounds: [firstRound()] }; view = 0; }
+    else { state.rounds = [firstRound()]; state.ended = false; view = 0; }
     save();
   } else return;
   render();
