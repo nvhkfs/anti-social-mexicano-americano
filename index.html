@@ -220,22 +220,15 @@ const INFO = {
   americano: '<b>Balanced Americano</b><ul><li>Strongest players never play against weakest</li><li>First round fixed top 1-2 against top 3-4</li><li>Similar average rating on both sides</li></ul>'
 };
 
-// The fixed list of 16 the first version of the app used; a tournament saved by it still loads with them.
-const DEFAULT_PLAYERS = [
-  ['Honza Illek', 4.51], ['Aneta Velíšková', 4.17], ['Kuba Mína', 4.13], ['Vladimír T', 4.11],
-  ['Viktor Cao', 3.99], ['Hung', 3.91], ['Krystof Kriz', 3.52], ['Radek', 3.45],
-  ['Olga Pavlíková', 3.42], ['Anastasiia Padrta', 3.31], ['Nikol Thu Phuong', 3.30], ['Adam Polek', 3.25],
-  ['Jakub Riedel', 3.06], ['Oscar González', 3.04], ['Nikita Rublev', 2.84], ['Sylvain Josserand', 2.08]
-].map(([name, rating]) => ({ name, rating }));
 
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const BACK = '<button class="back" data-nav="home"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg>Home</button>';
 
 // ---------- Reading the pasted player list ----------
 // Two kinds of text work:
-// 1. A plain list, one player per line: "Honza Illek 4.51", "Honza Illek, 4,51",
-//    "1. Honza Illek - 4.51", tab-separated from a spreadsheet, or "4.51 Honza Illek".
-// 2. A tournament post (AcePlay style), where players look like "🎾 Vladimír (4.11)".
+// 1. A plain list, one player per line: "Anna Novak 4.51", "Anna Novak, 4,51",
+//    "1. Anna Novak - 4.51", tab-separated from a spreadsheet, or "4.51 Anna Novak".
+// 2. A tournament post (AcePlay style), where players look like "🎾 Anna (4.11)".
 //    Then the event lines around them (date, place, price, link) are ignored, and a
 //    "+8" line means 8 more players exist that the post does not name.
 const NUM = '(\\d+(?:[.,]\\d+)?)';
@@ -281,11 +274,11 @@ function parseRoster(text) {
   if (hidden && players.length < named + hidden) {
     const miss = named + hidden - players.length;
     errors.push(`The post names ${named} players and hides ${hidden} behind “+${hidden}”. ` +
-      `The app can’t open the AcePlay link, so add the missing ${miss} below it, one per line, like “Radek 3.45”.`);
+      `The app can’t open the AcePlay link, so add the missing ${miss} below it, one per line, like “Marek Eichler 1.67”.`);
   }
   if (!post && expected && players.length < expected) {
     const miss = expected - players.length;
-    errors.push(`${miss} more player${miss > 1 ? 's' : ''} to add (hidden behind “+” in the post). Type them in, like “Radek 3.45”.`);
+    errors.push(`${miss} more player${miss > 1 ? 's' : ''} to add (hidden behind “+” in the post). Type them in, like “Marek Eichler 1.67”.`);
   }
   const seen = new Set();
   players.forEach(p => {
@@ -363,11 +356,7 @@ function nextRound() {
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && Array.isArray(s.rounds) && s.rounds.length) {
-      // A tournament saved before players could be pasted used the fixed list of 16.
-      if (!Array.isArray(s.players)) s.players = DEFAULT_PLAYERS.map((p, id) => ({ id, ...p }));
-      return s;
-    }
+    if (s && Array.isArray(s.rounds) && s.rounds.length && Array.isArray(s.players)) return s;
   } catch (e) {}
   return null;
 }
@@ -426,7 +415,7 @@ function renderHome() {
           placeholder="Paste the AcePlay post here"></textarea>
         <label for="roster">Players and ratings</label>
         <textarea id="roster" spellcheck="false" autocapitalize="words" autocomplete="off"
-          placeholder="Players from the post appear here. You can also type them, one per line:&#10;Honza Illek 4.51&#10;Aneta Velíšková 4.17&#10;…">${esc(text)}</textarea>
+          placeholder="Players from the post appear here. You can also type them, one per line:&#10;Hung 9.69&#10;Marek Eichler 1.67&#10;…">${esc(text)}</textarea>
         <div class="rstat" id="rstat"></div>
       </div>
       <div class="modes ${mode === 'americano' ? 'am' : ''}" id="modes" role="radiogroup" aria-label="Format">
@@ -458,8 +447,8 @@ function rosterStatus() {
 }
 
 // ---------- Reading a pasted AcePlay post ----------
-// The post lists players as "🎾 Vladimír (4.11)" and hides the rest behind "+8".
-// The named players go into the big box as "Vladimír 4.11", ready to edit, and the
+// The post lists players as "🎾 Anna (4.11)" and hides the rest behind "+8".
+// The named players go into the big box as "Anna 4.11", ready to edit, and the
 // app remembers how many players the post said were coming, so it can ask for the rest.
 let expected = +fetchKey(EXPECT_KEY) || 0;
 
@@ -475,7 +464,7 @@ function importPost(text) {
   });
   if (!found.length) {
     if (text.trim().length < 15) return false; // still typing
-    el.innerHTML = '<div class="bad">No players found in that text. Players should look like “🎾 Hung (3.91)”.</div>';
+    el.innerHTML = '<div class="bad">No players found in that text. Players should look like “🎾 Hung (9.69)”.</div>';
     return false;
   }
   const box = document.getElementById('roster');
